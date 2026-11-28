@@ -58,39 +58,3 @@ const lightbox=document.getElementById('lightbox'),lbImage=document.getElementBy
 // Close the mobile navigation when tapping outside it and keep its state in sync.
 if(toggle&&nav){document.addEventListener('click',e=>{if(nav.classList.contains('open')&&!nav.contains(e.target)&&e.target!==toggle){nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.textContent='☰';}});}
 // Ensure the image lightbox restores page scrolling and safely handles focus.
-
-/* Jain Printers: full-screen flowing CMYK sprinkle + crisp tactile click */
-(function(){
- if(document.querySelector('.jp-joy-float'))return;
- const b=document.createElement('button');b.type='button';b.className='jp-joy-float';b.setAttribute('aria-label','Celebrate with CMYK colour drops');b.title='A little colour, a little calm';b.innerHTML='😊';document.body.append(b);
- const palette=['#00AEEF','#EC008C','#FFF200','#30354A'];
- let canvas=null,ctx=null,particles=[],raf=0,lastTap=0;
- const joyAudio=new Audio('/assets/sub_0987654321-sound-1-167181.mp3');joyAudio.preload='auto';joyAudio.volume=0.85;
- function playUploadedSound(){try{joyAudio.currentTime=0;const p=joyAudio.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
- function celebrate(){
-  const nowPerf=performance.now();if(nowPerf-lastTap<140)return;lastTap=nowPerf;playUploadedSound();
-  if(!ctx){canvas=document.createElement('canvas');canvas.className='jp-joy-canvas';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);ctx=canvas.getContext('2d',{alpha:true});}
-  const dpr=Math.min(window.devicePixelRatio||1,1.5),w=window.innerWidth,h=window.innerHeight;
-  canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
-  // Spread across the whole viewport, then drift gently like a falling/confetti sprinkle.
-  particles=[];const count=Math.min(680,Math.max(380,Math.round(w*h/1800)));
-  for(let i=0;i<count;i++){
-   particles.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*1.45,vy:.35+Math.random()*1.9,size:2.5+Math.random()*4.1,color:palette[Math.floor(Math.random()*palette.length)],life:1,decay:.018+Math.random()*.009,rotation:Math.random()*6.28,spin:(Math.random()-.5)*.045,twinkle:Math.random()*6.28,stretch:.75+Math.random()*.6,phase:Math.random()*Math.PI*2});
-  }
-  if(!raf)raf=requestAnimationFrame(draw);
- }
- function draw(){
-  const w=window.innerWidth,h=window.innerHeight;ctx.clearRect(0,0,w,h);
-  particles=particles.filter(p=>p.life>0);
-  for(const p of particles){
-   p.x+=p.vx+Math.sin(p.phase+p.twinkle*.025)*.22;p.y+=p.vy;p.vy+=.008;p.vx*=.997;p.rotation+=p.spin;p.twinkle+=.13;p.life-=p.decay;
-   const alpha=Math.max(0,p.life)*(.88+.12*Math.sin(p.twinkle));
-   ctx.globalAlpha=alpha;ctx.fillStyle=p.color;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rotation);ctx.scale(p.stretch,1);
-   ctx.beginPath();ctx.ellipse(0,0,p.size,p.size*.82,0,0,Math.PI*2);ctx.fill();
-   if(p.size>4&&Math.sin(p.twinkle)>0.96){ctx.globalAlpha=alpha*.45;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-p.size*.25,-p.size*.3,p.size*.18,0,Math.PI*2);ctx.fill();}
-   ctx.restore();
-  }
-  ctx.globalAlpha=1;if(particles.length)raf=requestAnimationFrame(draw);else{raf=0;ctx.clearRect(0,0,w,h);}
- }
- b.addEventListener('click',celebrate);
-})();
