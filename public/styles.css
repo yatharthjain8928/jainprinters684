@@ -574,3 +574,6 @@ a,button{-webkit-tap-highlight-color:transparent}
 .jp-joy-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:119;pointer-events:none;overflow:hidden}
 @media(max-width:780px){.jp-joy-float{right:136px;bottom:12px;width:54px;height:54px;font-size:25px}}
 @media(prefers-reduced-motion:reduce){.jp-joy-float:hover{transform:none}}
+
+/* CMYK sparkle canvas remains click-through */
+.jp-joy-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:119;pointer-events:none;overflow:hidden}
