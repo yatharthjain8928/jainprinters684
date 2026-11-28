@@ -86,11 +86,11 @@ if(toggle&&nav){document.addEventListener('click',e=>{if(nav.classList.contains(
   if(!ctx){canvas=document.createElement('canvas');canvas.className='jp-joy-canvas';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);ctx=canvas.getContext('2d',{alpha:true});}
   const dpr=Math.min(window.devicePixelRatio||1,1.5),w=window.innerWidth,h=window.innerHeight;
   canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
-  const rect=b.getBoundingClientRect(),ox=rect.left+rect.width/2,oy=rect.top+rect.height/2;
-  particles=[];const count=Math.min(135,Math.max(100,Math.round(w*h/10500)));
+  // Scatter colour drops from across the entire viewport on every tap.
+  particles=[];const count=Math.min(520,Math.max(300,Math.round(w*h/2200)));
   for(let i=0;i<count;i++){
-   const a=Math.random()*Math.PI*2,s=2.1+Math.random()*4.1;
-   particles.push({x:ox,y:oy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.0,size:2.3+Math.random()*3.2,color:palette[Math.floor(Math.random()*palette.length)],life:1,decay:.045+Math.random()*.016,rotation:Math.random()*6.28,spin:(Math.random()-.5)*.07,shape:'blob',twinkle:Math.random()*6.28,stretch:.75+Math.random()*.6});
+   const a=Math.random()*Math.PI*2,s=.65+Math.random()*2.5;
+   particles.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*s,vy:(Math.random()-.5)*s,size:2.8+Math.random()*4.2,color:palette[Math.floor(Math.random()*palette.length)],life:1,decay:.035+Math.random()*.012,rotation:Math.random()*6.28,spin:(Math.random()-.5)*.06,shape:'blob',twinkle:Math.random()*6.28,stretch:.75+Math.random()*.6});
   }
   if(!raf)raf=requestAnimationFrame(draw);
  }
