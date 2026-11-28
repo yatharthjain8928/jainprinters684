@@ -567,3 +567,10 @@ a,button{-webkit-tap-highlight-color:transparent}
 @keyframes jpColorBurst{0%{opacity:1;transform:translate(0,0) scale(.45) rotate(0)}65%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.05) rotate(var(--rot))}}
 @media(max-width:780px){.jp-joy-float{right:136px;bottom:12px;width:54px;height:54px;font-size:25px}.jp-cmyk-burst{right:157px;bottom:38px}}
 @media(prefers-reduced-motion:reduce){.jp-joy-float:hover{transform:none}.jp-cmyk-drop{animation:none!important;display:none}}
+
+/* Expanded playful CMYK arcade celebration */
+.jp-joy-float{position:fixed;z-index:120;right:166px;bottom:22px;width:62px;height:62px;border:3px solid #fff;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#f4f6fb);box-shadow:0 12px 28px rgba(16,30,57,.22);font-size:29px;cursor:pointer;transition:transform .2s,box-shadow .2s;}
+.jp-joy-float:hover{transform:translateY(-4px) scale(1.06);box-shadow:0 16px 32px rgba(16,30,57,.26)}
+.jp-joy-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:119;pointer-events:none;overflow:hidden}
+@media(max-width:780px){.jp-joy-float{right:136px;bottom:12px;width:54px;height:54px;font-size:25px}}
+@media(prefers-reduced-motion:reduce){.jp-joy-float:hover{transform:none}}
