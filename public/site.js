@@ -58,41 +58,39 @@ const lightbox=document.getElementById('lightbox'),lbImage=document.getElementBy
 if(toggle&&nav){document.addEventListener('click',e=>{if(nav.classList.contains('open')&&!nav.contains(e.target)&&e.target!==toggle){nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.textContent='☰';}});}
 // Ensure the image lightbox restores page scrolling and safely handles focus.
 
-/* Jain Printers: calm, lightweight CMYK shimmer + soft ASMR tap */
+/* Jain Printers: medium-density CMYK blob sprinkle + tactile keyboard click */
 (function(){
  if(document.querySelector('.jp-joy-float'))return;
  const b=document.createElement('button');b.type='button';b.className='jp-joy-float';b.setAttribute('aria-label','Celebrate with CMYK colour drops');b.title='A little colour, a little calm';b.innerHTML='😊';document.body.append(b);
  const palette=['#00AEEF','#EC008C','#FFF200','#30354A'];
  let canvas=null,ctx=null,particles=[],raf=0,audioCtx=null,lastTap=0;
- function playSoftSound(){
+ function keyboardClick(){
   try{
    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
    if(audioCtx.state==='suspended')audioCtx.resume();
-   const now=audioCtx.currentTime;
-   // One quiet, rounded glass-like note with a soft airy brush underneath.
-   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
-   osc.type='sine';osc.frequency.setValueAtTime(660,now);osc.frequency.exponentialRampToValueAtTime(523.25,now+.28);
-   filter.type='lowpass';filter.frequency.setValueAtTime(1400,now);filter.Q.value=.45;
-   gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.045,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.42);
-   osc.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.44);
-   const buf=audioCtx.createBuffer(1,Math.floor(audioCtx.sampleRate*.12),audioCtx.sampleRate),d=buf.getChannelData(0);
-   for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
-   const noise=audioCtx.createBufferSource();noise.buffer=buf;const nf=audioCtx.createBiquadFilter();nf.type='lowpass';nf.frequency.value=1000;
-   const ng=audioCtx.createGain();ng.gain.setValueAtTime(.0001,now);ng.gain.linearRampToValueAtTime(.009,now+.012);ng.gain.exponentialRampToValueAtTime(.0001,now+.12);
-   noise.connect(nf);nf.connect(ng);ng.connect(audioCtx.destination);noise.start(now);noise.stop(now+.13);
-  }catch(e){/* sound is optional */}
+   const t=audioCtx.currentTime;
+   // Soft, tactile key press: two short filtered noise transients, no pitched melody.
+   const makeNoise=(delay,vol,duration,cutoff)=>{
+    const length=Math.max(1,Math.floor(audioCtx.sampleRate*duration)),buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate),data=buffer.getChannelData(0);
+    for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/length,2.2);
+    const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+    src.buffer=buffer;filter.type='lowpass';filter.frequency.setValueAtTime(cutoff,t+delay);filter.Q.value=.6;
+    gain.gain.setValueAtTime(.0001,t+delay);gain.gain.linearRampToValueAtTime(vol,t+delay+.003);gain.gain.exponentialRampToValueAtTime(.0001,t+delay+duration);
+    src.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);src.start(t+delay);src.stop(t+delay+duration);
+   };
+   makeNoise(0,.045,.045,2200);makeNoise(.018,.018,.065,900);
+  }catch(e){}
  }
  function celebrate(){
-  const nowPerf=performance.now();if(nowPerf-lastTap<220)return;lastTap=nowPerf;
-  playSoftSound();
+  const nowPerf=performance.now();if(nowPerf-lastTap<180)return;lastTap=nowPerf;keyboardClick();
   if(!ctx){canvas=document.createElement('canvas');canvas.className='jp-joy-canvas';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);ctx=canvas.getContext('2d',{alpha:true});}
   const dpr=Math.min(window.devicePixelRatio||1,1.5),w=window.innerWidth,h=window.innerHeight;
   canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
   const rect=b.getBoundingClientRect(),ox=rect.left+rect.width/2,oy=rect.top+rect.height/2;
-  particles=[];const count=Math.min(76,Math.max(48,Math.round(w*h/18000)));
+  particles=[];const count=Math.min(135,Math.max(100,Math.round(w*h/10500)));
   for(let i=0;i<count;i++){
-   const a=Math.random()*Math.PI*2,s=2.3+Math.random()*5.4;
-   particles.push({x:ox,y:oy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.2,size:1.3+Math.random()*2.5,color:palette[Math.floor(Math.random()*palette.length)],life:1,decay:.035+Math.random()*.018,rotation:Math.random()*6.28,spin:(Math.random()-.5)*.09,shape:Math.random()<.72?'dot':'spark',twinkle:Math.random()*6.28});
+   const a=Math.random()*Math.PI*2,s=2.1+Math.random()*4.1;
+   particles.push({x:ox,y:oy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.0,size:2.3+Math.random()*3.2,color:palette[Math.floor(Math.random()*palette.length)],life:1,decay:.045+Math.random()*.016,rotation:Math.random()*6.28,spin:(Math.random()-.5)*.07,shape:'blob',twinkle:Math.random()*6.28,stretch:.75+Math.random()*.6});
   }
   if(!raf)raf=requestAnimationFrame(draw);
  }
@@ -100,11 +98,12 @@ if(toggle&&nav){document.addEventListener('click',e=>{if(nav.classList.contains(
   const w=window.innerWidth,h=window.innerHeight;ctx.clearRect(0,0,w,h);
   particles=particles.filter(p=>p.life>0);
   for(const p of particles){
-   p.x+=p.vx;p.y+=p.vy;p.vy+=.055;p.vx*=.985;p.rotation+=p.spin;p.twinkle+=.13;p.life-=p.decay;
-   const shimmer=.65+.35*Math.sin(p.twinkle),alpha=Math.max(0,p.life)*shimmer;
-   ctx.globalAlpha=alpha;ctx.fillStyle=p.color;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rotation);
-   if(p.shape==='spark'){ctx.beginPath();ctx.moveTo(0,-p.size*1.5);ctx.lineTo(p.size*.35,0);ctx.lineTo(0,p.size*1.5);ctx.lineTo(-p.size*.35,0);ctx.closePath();ctx.fill();}
-   else{ctx.beginPath();ctx.arc(0,0,p.size,0,Math.PI*2);ctx.fill();}
+   p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.989;p.rotation+=p.spin;p.twinkle+=.16;p.life-=p.decay;
+   const shimmer=.75+.25*Math.sin(p.twinkle),alpha=Math.max(0,p.life)*shimmer;
+   ctx.globalAlpha=alpha;ctx.fillStyle=p.color;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rotation);ctx.scale(p.stretch,1);
+   ctx.beginPath();ctx.ellipse(0,0,p.size,p.size*.82,0,0,Math.PI*2);ctx.fill();
+   // tiny glint occasionally, understated
+   if(p.size>3.8&&Math.sin(p.twinkle)>0.93){ctx.globalAlpha=alpha*.65;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-p.size*.25,-p.size*.3,p.size*.22,0,Math.PI*2);ctx.fill();}
    ctx.restore();
   }
   ctx.globalAlpha=1;if(particles.length)raf=requestAnimationFrame(draw);else{raf=0;ctx.clearRect(0,0,w,h);}
