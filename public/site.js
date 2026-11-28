@@ -58,14 +58,40 @@ const lightbox=document.getElementById('lightbox'),lbImage=document.getElementBy
 if(toggle&&nav){document.addEventListener('click',e=>{if(nav.classList.contains('open')&&!nav.contains(e.target)&&e.target!==toggle){nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.textContent='☰';}});}
 // Ensure the image lightbox restores page scrolling and safely handles focus.
 
-/* Jain Printers CMYK joy button: playful print-colour burst */
+/* Jain Printers CMYK Joy: viewport-wide arcade-style ink celebration */
 (function(){
  if(document.querySelector('.jp-joy-float'))return;
- const b=document.createElement('button');b.type='button';b.className='jp-joy-float';b.setAttribute('aria-label','Celebrate with CMYK colour drops');b.title='A little print-colour celebration';b.textContent='😊';document.body.append(b);
- const colors=['#00AEEF','#EC008C','#FFF200','#222222'];
- b.addEventListener('click',()=>{
-  const burst=document.createElement('div');burst.className='jp-cmyk-burst';document.body.append(burst);
-  for(let i=0;i<24;i++){const d=document.createElement('span');d.className='jp-cmyk-drop';d.style.background=colors[i%4];const angle=(Math.PI*2*i/24)+(Math.random()-.5)*.2;const distance=45+Math.random()*75;d.style.setProperty('--dx',Math.cos(angle)*distance+'px');d.style.setProperty('--dy',Math.sin(angle)*distance+'px');d.style.setProperty('--rot',(Math.random()*360)+'deg');d.style.animationDelay=(Math.random()*.12)+'s';burst.append(d);}
-  setTimeout(()=>burst.remove(),1100);
- });
+ const b=document.createElement('button');b.type='button';b.className='jp-joy-float';b.setAttribute('aria-label','Celebrate with CMYK colour drops');b.title='Tap for a colourful celebration';b.innerHTML='😊';document.body.append(b);
+ const palette=['#00AEEF','#EC008C','#FFF200','#222222','#00AEEF','#EC008C'];
+ let activeCanvas=null,ctx=null,particles=[],raf=0;
+ function celebrate(){
+   if(!ctx){activeCanvas=document.createElement('canvas');activeCanvas.className='jp-joy-canvas';activeCanvas.setAttribute('aria-hidden','true');document.body.append(activeCanvas);ctx=activeCanvas.getContext('2d');}
+   const dpr=Math.min(window.devicePixelRatio||1,2),w=window.innerWidth,h=window.innerHeight;
+   activeCanvas.width=w*dpr;activeCanvas.height=h*dpr;activeCanvas.style.width=w+'px';activeCanvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+   const rect=b.getBoundingClientRect(),originX=rect.left+rect.width/2,originY=rect.top+rect.height/2;
+   const count=Math.min(180,Math.max(100,Math.floor(w*h/6500)));
+   for(let i=0;i<count;i++){
+     const angle=Math.random()*Math.PI*2, speed=3+Math.random()*12, shape=Math.random();
+     particles.push({x:originX,y:originY,vx:Math.cos(angle)*speed*(.6+Math.random()),vy:Math.sin(angle)*speed*(.6+Math.random())-2,
+       size:3+Math.random()*13,color:palette[Math.floor(Math.random()*palette.length)],life:1,decay:.008+Math.random()*.014,
+       spin:(Math.random()-.5)*.22,rotation:Math.random()*6.28,shape:shape<.65?'drop':shape<.88?'confetti':'blob'});
+   }
+   // Add a few playful, oversized splash bursts across the screen, not just at the button.
+   for(let k=0;k<5;k++){const x=Math.random()*w,y=Math.random()*h*.82;for(let n=0;n<8;n++){const a=Math.random()*6.28,s=2+Math.random()*7;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,size:5+Math.random()*16,color:palette[Math.floor(Math.random()*palette.length)],life:1,decay:.015+Math.random()*.012,spin:(Math.random()-.5)*.3,rotation:Math.random()*6.28,shape:'blob'});}}
+   if(!raf)raf=requestAnimationFrame(draw);
+ }
+ function draw(){
+   const w=window.innerWidth,h=window.innerHeight;ctx.clearRect(0,0,w,h);
+   particles=particles.filter(p=>p.life>0);
+   for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.19;p.vx*=.992;p.rotation+=p.spin;p.life-=p.decay;
+     ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rotation);
+     if(p.shape==='drop'){ctx.beginPath();ctx.ellipse(0,0,p.size*.65,p.size,0,0,Math.PI*2);ctx.fill();}
+     else if(p.shape==='confetti'){ctx.fillRect(-p.size/2,-p.size/3,p.size,p.size*.65);}
+     else {ctx.beginPath();ctx.arc(0,0,p.size*.7,0,Math.PI*2);ctx.arc(p.size*.45,-p.size*.2,p.size*.4,0,Math.PI*2);ctx.fill();}
+     ctx.restore();
+   }
+   ctx.globalAlpha=1;
+   if(particles.length)raf=requestAnimationFrame(draw);else{raf=0;ctx.clearRect(0,0,w,h);}
+ }
+ b.addEventListener('click',celebrate);
 })();
