@@ -63,7 +63,7 @@ if(toggle&&nav){document.addEventListener('click',e=>{if(nav.classList.contains(
  if(document.querySelector('.jp-joy-float'))return;
  const b=document.createElement('button');b.type='button';b.className='jp-joy-float';b.setAttribute('aria-label','Celebrate with CMYK colour drops');b.title='A little colour, a little calm';b.innerHTML='😊';document.body.append(b);
  const palette=['#00AEEF','#EC008C','#FFF200','#30354A'];
- let canvas=null,ctx=null,particles=[],raf=0,audioCtx=null,lastTap=0;
+ let canvas=null,ctx=null,particles=[],raf=0,lastTap=0;\n const joyAudio=new Audio('/assets/sub_0987654321-sound-1-167181.mp3');joyAudio.preload='auto';joyAudio.volume=0.85;
  function keyboardClick(){
   try{
    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
