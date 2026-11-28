@@ -58,53 +58,56 @@ const lightbox=document.getElementById('lightbox'),lbImage=document.getElementBy
 if(toggle&&nav){document.addEventListener('click',e=>{if(nav.classList.contains('open')&&!nav.contains(e.target)&&e.target!==toggle){nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.textContent='☰';}});}
 // Ensure the image lightbox restores page scrolling and safely handles focus.
 
-/* Jain Printers CMYK Joy: small shimmering arcade particles + playful sound */
+/* Jain Printers: calm, lightweight CMYK shimmer + soft ASMR tap */
 (function(){
  if(document.querySelector('.jp-joy-float'))return;
- const b=document.createElement('button');b.type='button';b.className='jp-joy-float';b.setAttribute('aria-label','Celebrate with CMYK colour drops');b.title='Tap for a colourful celebration';b.innerHTML='😊';document.body.append(b);
- const palette=['#00AEEF','#EC008C','#FFF200','#222222','#00AEEF','#EC008C'];
- let canvas=null,ctx=null,particles=[],raf=0,audioCtx=null;
- function playSprinkle(){
-   try{
-     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-     if(audioCtx.state==='suspended')audioCtx.resume();
-     const now=audioCtx.currentTime;
-     const buffer=audioCtx.createBuffer(1,audioCtx.sampleRate*.22,audioCtx.sampleRate),data=buffer.getChannelData(0);
-     for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);
-     const noise=audioCtx.createBufferSource();noise.buffer=buffer;
-     const filter=audioCtx.createBiquadFilter();filter.type='highpass';filter.frequency.setValueAtTime(900,now);filter.frequency.exponentialRampToValueAtTime(3500,now+.18);
-     const ng=audioCtx.createGain();ng.gain.setValueAtTime(.0001,now);ng.gain.exponentialRampToValueAtTime(.22,now+.015);ng.gain.exponentialRampToValueAtTime(.0001,now+.22);
-     noise.connect(filter);filter.connect(ng);ng.connect(audioCtx.destination);noise.start(now);noise.stop(now+.23);
-     for(let i=0;i<9;i++){const t=now+.025+i*.027+Math.random()*.025,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
-       osc.type=i%3===0?'triangle':'sine';osc.frequency.setValueAtTime([880,1174.66,1567.98,2093][Math.floor(Math.random()*4)],t);
-       osc.frequency.exponentialRampToValueAtTime(osc.frequency.value*.82,t+.11);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.13,t+.008);gain.gain.exponentialRampToValueAtTime(.0001,t+.16);
-       osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+.17);
-     }
-   }catch(e){/* Audio is optional; animation still works. */}
+ const b=document.createElement('button');b.type='button';b.className='jp-joy-float';b.setAttribute('aria-label','Celebrate with CMYK colour drops');b.title='A little colour, a little calm';b.innerHTML='😊';document.body.append(b);
+ const palette=['#00AEEF','#EC008C','#FFF200','#30354A'];
+ let canvas=null,ctx=null,particles=[],raf=0,audioCtx=null,lastTap=0;
+ function playSoftSound(){
+  try{
+   audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+   if(audioCtx.state==='suspended')audioCtx.resume();
+   const now=audioCtx.currentTime;
+   // One quiet, rounded glass-like note with a soft airy brush underneath.
+   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
+   osc.type='sine';osc.frequency.setValueAtTime(660,now);osc.frequency.exponentialRampToValueAtTime(523.25,now+.28);
+   filter.type='lowpass';filter.frequency.setValueAtTime(1400,now);filter.Q.value=.45;
+   gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.045,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.42);
+   osc.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.44);
+   const buf=audioCtx.createBuffer(1,Math.floor(audioCtx.sampleRate*.12),audioCtx.sampleRate),d=buf.getChannelData(0);
+   for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+   const noise=audioCtx.createBufferSource();noise.buffer=buf;const nf=audioCtx.createBiquadFilter();nf.type='lowpass';nf.frequency.value=1000;
+   const ng=audioCtx.createGain();ng.gain.setValueAtTime(.0001,now);ng.gain.linearRampToValueAtTime(.009,now+.012);ng.gain.exponentialRampToValueAtTime(.0001,now+.12);
+   noise.connect(nf);nf.connect(ng);ng.connect(audioCtx.destination);noise.start(now);noise.stop(now+.13);
+  }catch(e){/* sound is optional */}
  }
  function celebrate(){
-   playSprinkle();
-   if(!ctx){canvas=document.createElement('canvas');canvas.className='jp-joy-canvas';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);ctx=canvas.getContext('2d');}
-   const dpr=Math.min(window.devicePixelRatio||1,2),w=window.innerWidth,h=window.innerHeight;
-   canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
-   const rect=b.getBoundingClientRect(),ox=rect.left+rect.width/2,oy=rect.top+rect.height/2;
-   const count=Math.min(240,Math.max(140,Math.floor(w*h/4800)));
-   for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,s=3+Math.random()*11,kind=Math.random();
-     particles.push({x:ox,y:oy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,size:1.2+Math.random()*4.2,color:palette[Math.floor(Math.random()*palette.length)],life:1,decay:.012+Math.random()*.018,rotation:Math.random()*6.28,spin:(Math.random()-.5)*.3,shape:kind<.45?'spark':kind<.78?'drop':'confetti',twinkle:Math.random()*6.28});
-   }
-   for(let k=0;k<6;k++){const x=Math.random()*w,y=Math.random()*h*.88;for(let n=0;n<10;n++){const a=Math.random()*6.28,s=1.5+Math.random()*6;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.2,size:1+Math.random()*3.4,color:palette[Math.floor(Math.random()*palette.length)],life:1,decay:.016+Math.random()*.018,rotation:Math.random()*6.28,spin:(Math.random()-.5)*.4,shape:'spark',twinkle:Math.random()*6.28});}}
-   if(!raf)raf=requestAnimationFrame(draw);
+  const nowPerf=performance.now();if(nowPerf-lastTap<220)return;lastTap=nowPerf;
+  playSoftSound();
+  if(!ctx){canvas=document.createElement('canvas');canvas.className='jp-joy-canvas';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);ctx=canvas.getContext('2d',{alpha:true});}
+  const dpr=Math.min(window.devicePixelRatio||1,1.5),w=window.innerWidth,h=window.innerHeight;
+  canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+  const rect=b.getBoundingClientRect(),ox=rect.left+rect.width/2,oy=rect.top+rect.height/2;
+  particles=[];const count=Math.min(76,Math.max(48,Math.round(w*h/18000)));
+  for(let i=0;i<count;i++){
+   const a=Math.random()*Math.PI*2,s=2.3+Math.random()*5.4;
+   particles.push({x:ox,y:oy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.2,size:1.3+Math.random()*2.5,color:palette[Math.floor(Math.random()*palette.length)],life:1,decay:.035+Math.random()*.018,rotation:Math.random()*6.28,spin:(Math.random()-.5)*.09,shape:Math.random()<.72?'dot':'spark',twinkle:Math.random()*6.28});
+  }
+  if(!raf)raf=requestAnimationFrame(draw);
  }
  function draw(){
-   const w=window.innerWidth,h=window.innerHeight;ctx.clearRect(0,0,w,h);particles=particles.filter(p=>p.life>0);
-   for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.vx*=.994;p.rotation+=p.spin;p.twinkle+=.18;p.life-=p.decay;
-     const shimmer=.35+.65*Math.abs(Math.sin(p.twinkle));ctx.globalAlpha=Math.max(0,p.life)*shimmer;ctx.fillStyle=p.color;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rotation);
-     if(p.shape==='spark'){const r=p.size*(.6+shimmer*.7);ctx.shadowColor=p.color;ctx.shadowBlur=5+shimmer*8;ctx.beginPath();ctx.moveTo(0,-r*1.8);ctx.lineTo(r*.45,0);ctx.lineTo(0,r*1.8);ctx.lineTo(-r*.45,0);ctx.closePath();ctx.fill();ctx.beginPath();ctx.arc(0,0,r*.55,0,Math.PI*2);ctx.fill();}
-     else if(p.shape==='drop'){ctx.beginPath();ctx.ellipse(0,0,p.size*.55,p.size,0,0,Math.PI*2);ctx.fill();}
-     else{ctx.fillRect(-p.size/2,-p.size/3,p.size,p.size*.65);}
-     ctx.restore();
-   }
-   ctx.globalAlpha=1;if(particles.length)raf=requestAnimationFrame(draw);else{raf=0;ctx.clearRect(0,0,w,h);}
+  const w=window.innerWidth,h=window.innerHeight;ctx.clearRect(0,0,w,h);
+  particles=particles.filter(p=>p.life>0);
+  for(const p of particles){
+   p.x+=p.vx;p.y+=p.vy;p.vy+=.055;p.vx*=.985;p.rotation+=p.spin;p.twinkle+=.13;p.life-=p.decay;
+   const shimmer=.65+.35*Math.sin(p.twinkle),alpha=Math.max(0,p.life)*shimmer;
+   ctx.globalAlpha=alpha;ctx.fillStyle=p.color;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rotation);
+   if(p.shape==='spark'){ctx.beginPath();ctx.moveTo(0,-p.size*1.5);ctx.lineTo(p.size*.35,0);ctx.lineTo(0,p.size*1.5);ctx.lineTo(-p.size*.35,0);ctx.closePath();ctx.fill();}
+   else{ctx.beginPath();ctx.arc(0,0,p.size,0,Math.PI*2);ctx.fill();}
+   ctx.restore();
+  }
+  ctx.globalAlpha=1;if(particles.length)raf=requestAnimationFrame(draw);else{raf=0;ctx.clearRect(0,0,w,h);}
  }
  b.addEventListener('click',celebrate);
 })();
