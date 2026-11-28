@@ -63,7 +63,8 @@ if(toggle&&nav){document.addEventListener('click',e=>{if(nav.classList.contains(
  if(document.querySelector('.jp-joy-float'))return;
  const b=document.createElement('button');b.type='button';b.className='jp-joy-float';b.setAttribute('aria-label','Celebrate with CMYK colour drops');b.title='A little colour, a little calm';b.innerHTML='😊';document.body.append(b);
  const palette=['#00AEEF','#EC008C','#FFF200','#30354A'];
- let canvas=null,ctx=null,particles=[],raf=0,lastTap=0;\n const joyAudio=new Audio('/assets/sub_0987654321-sound-1-167181.mp3');joyAudio.preload='auto';joyAudio.volume=0.85;
+ let canvas=null,ctx=null,particles=[],raf=0,lastTap=0;
+ const joyAudio=new Audio('/assets/sub_0987654321-sound-1-167181.mp3');joyAudio.preload='auto';joyAudio.volume=0.85;
  function playUploadedSound(){try{joyAudio.currentTime=0;const p=joyAudio.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}\n function celebrate(){
   const nowPerf=performance.now();if(nowPerf-lastTap<140)return;lastTap=nowPerf;playUploadedSound();
   if(!ctx){canvas=document.createElement('canvas');canvas.className='jp-joy-canvas';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);ctx=canvas.getContext('2d',{alpha:true});}
