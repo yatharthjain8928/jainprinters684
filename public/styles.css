@@ -23,7 +23,6 @@
   padding-right: 5rem;
 }
 .topline-message b { color: #ffafd0; padding: 0 .65em; }
-.topline:hover .topline-track { animation-play-state: paused; }
 @keyframes toplineMarquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
