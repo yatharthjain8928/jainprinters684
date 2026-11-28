@@ -57,3 +57,15 @@ const lightbox=document.getElementById('lightbox'),lbImage=document.getElementBy
 // Close the mobile navigation when tapping outside it and keep its state in sync.
 if(toggle&&nav){document.addEventListener('click',e=>{if(nav.classList.contains('open')&&!nav.contains(e.target)&&e.target!==toggle){nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.textContent='☰';}});}
 // Ensure the image lightbox restores page scrolling and safely handles focus.
+
+/* Jain Printers CMYK joy button: playful print-colour burst */
+(function(){
+ if(document.querySelector('.jp-joy-float'))return;
+ const b=document.createElement('button');b.type='button';b.className='jp-joy-float';b.setAttribute('aria-label','Celebrate with CMYK colour drops');b.title='A little print-colour celebration';b.textContent='😊';document.body.append(b);
+ const colors=['#00AEEF','#EC008C','#FFF200','#222222'];
+ b.addEventListener('click',()=>{
+  const burst=document.createElement('div');burst.className='jp-cmyk-burst';document.body.append(burst);
+  for(let i=0;i<24;i++){const d=document.createElement('span');d.className='jp-cmyk-drop';d.style.background=colors[i%4];const angle=(Math.PI*2*i/24)+(Math.random()-.5)*.2;const distance=45+Math.random()*75;d.style.setProperty('--dx',Math.cos(angle)*distance+'px');d.style.setProperty('--dy',Math.sin(angle)*distance+'px');d.style.setProperty('--rot',(Math.random()*360)+'deg');d.style.animationDelay=(Math.random()*.12)+'s';burst.append(d);}
+  setTimeout(()=>burst.remove(),1100);
+ });
+})();
