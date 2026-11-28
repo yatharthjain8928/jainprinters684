@@ -40,3 +40,11 @@
 .jp-agent-foot a{color:#1a9b53;font-weight:700}
 @media(max-width:780px){.jp-agent-launch{right:14px;bottom:84px;padding:6px}.jp-agent-launch span.jp-l{display:none}.jp-agent{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0}}
 @media(prefers-reduced-motion:reduce){.jp-agent,.jp-agent-launch{transition:none}.jp-typing i,.jp-agent-launch .jp-mascot-icon,.jp-agent-head img.jp-agent-mascot{animation:none}}
+
+/* Gentle mobile sizing refinement for floating AI launcher */
+@media(max-width:780px){
+ .jp-agent-launch{right:12px;bottom:78px;padding:5px}
+ .jp-agent-launch .jp-mascot-wrap{width:48px;height:48px}
+ .jp-agent-launch .jp-mascot-icon{width:60px;height:60px}
+ .jp-agent-launch:before{left:7px;top:6px;width:44px;height:44px}
+}
