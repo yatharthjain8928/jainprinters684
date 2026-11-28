@@ -577,3 +577,8 @@ a,button{-webkit-tap-highlight-color:transparent}
 
 /* CMYK sparkle canvas remains click-through */
 .jp-joy-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:119;pointer-events:none;overflow:hidden}
+
+/* Calm celebration refinements: shorter, airy motion and a softer floating control */
+.jp-joy-float{box-shadow:0 8px 22px rgba(16,30,57,.14);transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s ease;}
+.jp-joy-float:hover{transform:translateY(-2px) scale(1.025);box-shadow:0 10px 25px rgba(16,30,57,.17)}
+.jp-joy-canvas{contain:strict;}
