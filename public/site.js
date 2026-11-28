@@ -58,7 +58,7 @@ const lightbox=document.getElementById('lightbox'),lbImage=document.getElementBy
 if(toggle&&nav){document.addEventListener('click',e=>{if(nav.classList.contains('open')&&!nav.contains(e.target)&&e.target!==toggle){nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.textContent='☰';}});}
 // Ensure the image lightbox restores page scrolling and safely handles focus.
 
-/* Jain Printers: medium-density CMYK blob sprinkle + tactile keyboard click */
+/* Jain Printers: full-screen flowing CMYK sprinkle + crisp tactile click */
 (function(){
  if(document.querySelector('.jp-joy-float'))return;
  const b=document.createElement('button');b.type='button';b.className='jp-joy-float';b.setAttribute('aria-label','Celebrate with CMYK colour drops');b.title='A little colour, a little calm';b.innerHTML='😊';document.body.append(b);
@@ -69,28 +69,23 @@ if(toggle&&nav){document.addEventListener('click',e=>{if(nav.classList.contains(
    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
    if(audioCtx.state==='suspended')audioCtx.resume();
    const t=audioCtx.currentTime;
-   // Soft, tactile key press: two short filtered noise transients, no pitched melody.
-   const makeNoise=(delay,vol,duration,cutoff)=>{
-    const length=Math.max(1,Math.floor(audioCtx.sampleRate*duration)),buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate),data=buffer.getChannelData(0);
-    for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/length,2.2);
-    const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
-    src.buffer=buffer;filter.type='lowpass';filter.frequency.setValueAtTime(cutoff,t+delay);filter.Q.value=.6;
-    gain.gain.setValueAtTime(.0001,t+delay);gain.gain.linearRampToValueAtTime(vol,t+delay+.003);gain.gain.exponentialRampToValueAtTime(.0001,t+delay+duration);
-    src.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);src.start(t+delay);src.stop(t+delay+duration);
-   };
-   makeNoise(0,.045,.045,2200);makeNoise(.018,.018,.065,900);
+   const len=Math.floor(audioCtx.sampleRate*.055),buffer=audioCtx.createBuffer(1,len,audioCtx.sampleRate),data=buffer.getChannelData(0);
+   for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);
+   const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+   src.buffer=buffer;filter.type='lowpass';filter.frequency.setValueAtTime(3200,t);filter.frequency.exponentialRampToValueAtTime(700,t+.045);
+   gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(.075,t+.002);gain.gain.exponentialRampToValueAtTime(.0001,t+.055);
+   src.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);src.start(t);src.stop(t+.06);
   }catch(e){}
  }
  function celebrate(){
-  const nowPerf=performance.now();if(nowPerf-lastTap<180)return;lastTap=nowPerf;keyboardClick();
+  const nowPerf=performance.now();if(nowPerf-lastTap<140)return;lastTap=nowPerf;keyboardClick();
   if(!ctx){canvas=document.createElement('canvas');canvas.className='jp-joy-canvas';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);ctx=canvas.getContext('2d',{alpha:true});}
   const dpr=Math.min(window.devicePixelRatio||1,1.5),w=window.innerWidth,h=window.innerHeight;
   canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
-  // Scatter colour drops from across the entire viewport on every tap.
-  particles=[];const count=Math.min(520,Math.max(300,Math.round(w*h/2200)));
+  // Spread across the whole viewport, then drift gently like a falling/confetti sprinkle.
+  particles=[];const count=Math.min(680,Math.max(380,Math.round(w*h/1800)));
   for(let i=0;i<count;i++){
-   const a=Math.random()*Math.PI*2,s=.65+Math.random()*2.5;
-   particles.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*s,vy:(Math.random()-.5)*s,size:2.8+Math.random()*4.2,color:palette[Math.floor(Math.random()*palette.length)],life:1,decay:.035+Math.random()*.012,rotation:Math.random()*6.28,spin:(Math.random()-.5)*.06,shape:'blob',twinkle:Math.random()*6.28,stretch:.75+Math.random()*.6});
+   particles.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*1.45,vy:.35+Math.random()*1.9,size:2.5+Math.random()*4.1,color:palette[Math.floor(Math.random()*palette.length)],life:1,decay:.018+Math.random()*.009,rotation:Math.random()*6.28,spin:(Math.random()-.5)*.045,twinkle:Math.random()*6.28,stretch:.75+Math.random()*.6,phase:Math.random()*Math.PI*2});
   }
   if(!raf)raf=requestAnimationFrame(draw);
  }
@@ -98,12 +93,11 @@ if(toggle&&nav){document.addEventListener('click',e=>{if(nav.classList.contains(
   const w=window.innerWidth,h=window.innerHeight;ctx.clearRect(0,0,w,h);
   particles=particles.filter(p=>p.life>0);
   for(const p of particles){
-   p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.989;p.rotation+=p.spin;p.twinkle+=.16;p.life-=p.decay;
-   const shimmer=.75+.25*Math.sin(p.twinkle),alpha=Math.max(0,p.life)*shimmer;
+   p.x+=p.vx+Math.sin(p.phase+p.twinkle*.025)*.22;p.y+=p.vy;p.vy+=.008;p.vx*=.997;p.rotation+=p.spin;p.twinkle+=.13;p.life-=p.decay;
+   const alpha=Math.max(0,p.life)*(.88+.12*Math.sin(p.twinkle));
    ctx.globalAlpha=alpha;ctx.fillStyle=p.color;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rotation);ctx.scale(p.stretch,1);
    ctx.beginPath();ctx.ellipse(0,0,p.size,p.size*.82,0,0,Math.PI*2);ctx.fill();
-   // tiny glint occasionally, understated
-   if(p.size>3.8&&Math.sin(p.twinkle)>0.93){ctx.globalAlpha=alpha*.65;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-p.size*.25,-p.size*.3,p.size*.22,0,Math.PI*2);ctx.fill();}
+   if(p.size>4&&Math.sin(p.twinkle)>0.96){ctx.globalAlpha=alpha*.45;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-p.size*.25,-p.size*.3,p.size*.18,0,Math.PI*2);ctx.fill();}
    ctx.restore();
   }
   ctx.globalAlpha=1;if(particles.length)raf=requestAnimationFrame(draw);else{raf=0;ctx.clearRect(0,0,w,h);}
