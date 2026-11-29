@@ -92,7 +92,7 @@ export default async function handler(req, res) {
         }
 
         // Quota may differ by model; try the fallback, but don't repeatedly hit the same quota.
-        if (lastStatus === 429 || lastStatus === 404 || lastStatus < 500) break;
+        if (lastStatus === 429 || lastStatus === 404 || lastStatus < 500) continue;
 
         // Move directly to the fallback model instead of waiting through repeated retries.
       } catch (error) {
