@@ -52,7 +52,6 @@ export default async function handler(req, res) {
   // Use a lightweight free-tier model first; fall back to Gemini Flash
   // when Google reports temporary overload or the first model is unavailable.
   for (const model of MODELS) {
-    for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const response = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
@@ -65,8 +64,9 @@ export default async function handler(req, res) {
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
               contents,
-              generationConfig: { maxOutputTokens: 700 }
-            })
+              generationConfig: { maxOutputTokens: 500 }
+            }),
+            signal: AbortSignal.timeout(10000)
           }
         );
 
@@ -94,20 +94,12 @@ export default async function handler(req, res) {
         // Quota may differ by model; try the fallback, but don't repeatedly hit the same quota.
         if (lastStatus === 429 || lastStatus === 404 || lastStatus < 500) break;
 
-        // 5xx errors can be transient. Retry once, then move to the fallback model.
-        if (attempt === 0) {
-          await new Promise((resolve) => setTimeout(resolve, 700));
-        } else {
-          break;
-        }
+        // Move directly to the fallback model instead of waiting through repeated retries.
       } catch (error) {
         lastStatus = 502;
         lastDetail = error?.message ?? String(error);
         console.warn("Gemini connection attempt failed:", { model, detail: lastDetail });
-        if (attempt === 0) {
-          await new Promise((resolve) => setTimeout(resolve, 700));
-        }
-      }
+        // A timed-out model is skipped so the fallback can be tried within the function budget.
     }
 
     if (connected) break;
