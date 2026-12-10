@@ -58,7 +58,7 @@ document.addEventListener('click',e=>{
   const href=link.getAttribute('href')||'';
   const label=(link.innerText||link.getAttribute('aria-label')||'').trim().slice(0,100);
   const common={link_url:href,link_text:label,page_path:location.pathname};
-  if(/^https?:\\/\\/(?:www\\.)?wa\\.me\\//i.test(href)||/^https?:\\/\\/api\\.whatsapp\\.com\\/send/i.test(href)){
+  if(/wa\\.me/i.test(href)||/api\\.whatsapp\\.com/i.test(href)){
     window.gtag('event','whatsapp_click',common);
   }else if(/^tel:/i.test(href)){
     window.gtag('event','phone_click',common);
